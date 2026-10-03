@@ -2,102 +2,144 @@
 
 ---
 
-## "File not recognized" or Parsing Fails
+## "File not recognized" or parsing fails
 
-**Symptom**: The application shows an error when loading a file, or the parsed data is empty.
+**Symptom**: the application shows an error when loading a file, or the parsed data is empty.
 
 **Possible causes and fixes**:
 
-1. **The file is not a tachograph download**: The reader expects the raw binary download from a card or vehicle unit. Files with other extensions such as `.esm`, `.tgd`, `.c1b`, and `.v1b` are usually the *same* EU download under a different name — open them via **All Files** in the dialog (or rename to `.ddd`). See the [FAQ](FAQ) for the one exception (`.esm` files that wrap or compress the payload).
-2. **File is corrupted or partial**: For VU downloads the reader reports TREP completeness and, when data is genuinely missing, shows a **CORRUPTED / PARTIAL FILE** page with what could be recovered. If the whole file fails at the first bytes, try downloading it again from the tachograph or card reader.
-3. **Unsupported generation**: If the file uses a future tachograph standard not yet implemented, the parser reports unparsed blocks, tracked as gap ranges in the **Raw Tags** section.
+1. **The file is not a raw tachograph download**: the reader expects the raw binary download from a card or vehicle unit. Files with other extensions such as `.esm`, `.tgd`, `.c1b`, and `.v1b` are usually the *same* EU download under a different name — open them via **All Files** in the dialog (or rename to `.ddd`). See the [FAQ](FAQ) for the exception: files whose payload is wrapped or compressed must be extracted first, because the reader does not decompress or convert proprietary exports.
+2. **File is corrupted or truncated**: for VU downloads the reader reports TREP completeness and, when data is genuinely missing, shows a **CORRUPTED / PARTIAL FILE** view with what could be recovered. If the file looks truncated or fails at the very first bytes, **download it again** from the card/unit rather than trying to repair it.
+3. **Unsupported or non-standard data**: a file may parse only partially if it uses record formats the parser does not recognise (for example a newer or manufacturer-specific tag layout). The reader reports the blocks it could not interpret as unparsed byte ranges in the **Raw / Unparsed Data** section. It does **not** guarantee that a gap in the parsed output means the file is a known, simply-unsupported generation — only that those bytes were not decoded — so inspect the ranges rather than assuming a specific cause.
 
 ---
 
-## Unparsed / Unknown Data
+## Unparsed / Unknown data
 
-**Symptom**: A file parses successfully but some bytes are reported as unknown.
+**Symptom**: a file parses, but some bytes are reported as unknown.
 
-**What this means**: A few regions could not be interpreted by the parser. They are swept up, classified as padding or tracked unknown ranges, and shown in the **Raw Tags** section — never silently dropped.
+**What this means**: regions could not be interpreted by the parser. They are classified as padding **or** tracked unknown ranges and listed in **Raw / Unparsed Data** — never silently dropped.
 
 **What to do**:
-- Small unknown regions are usually padding or unused areas; the extracted data is still valid.
-- If a large portion is unknown, the file may use a new or proprietary tag format. Open a GitHub issue (without sharing sensitive personal data) so support can be added.
+
+- Inspect the reported unknown/unparsed ranges, and check the **File Integrity** dialog for **salvage** entries and **parse warnings** (a failed parser phase can leave data undecoded). These are the signals that tell you what the bytes are.
+- Do **not** assume a small unknown range is harmless padding. Only runs of a single padding byte (`0x00`, `0xFF`, `0x55`) are classified as padding; anything else is genuinely undecoded and may matter.
+- If a large portion is unknown, the file may use a new or proprietary tag format. Open an issue (with anonymized details) so support can be added.
 
 ---
 
-## Integrity Warning: Partial Chain or "Missing ERCA"
+## Integrity warning: partial chain or "Missing ERCA"
 
-**Symptom**: The integrity banner appears with a partial-verification or "Missing ERCA" note instead of staying quiet.
+**Symptom**: the file's integrity status shows a partial/unverified result or a missing-root note instead of a clean "verified" state.
 
-**Explanation**: The ERCA (European Root Certificate Authority) certificate needed to complete that file's signature chain is not available, so the chain is only partially anchored. The data is still readable and accurate — only the full cryptographic proof of authenticity is incomplete.
+**Explanation**: a trusted root certificate needed to complete the file's signature chain is not available, so the chain is only **partially anchored** or **local-only** (a chain that is internally consistent but not anchored to a trusted root). The data is still **readable**, but its **authenticity is not proven** — a locally consistent chain is not by itself trustworthy.
 
-**What to do**: The application ships with the ERCA root certificates in the `certs/` folder. If a certificate generation is missing, you can download it from the EU Joint Research Centre ([dtc.jrc.ec.europa.eu](https://dtc.jrc.ec.europa.eu/)) and place it in `certs/` — see `certs/README.txt` for the expected file names.
+**What to do**: the application ships with root certificates in the repository's [`certs/`](https://github.com/Syax89/DDDTachograph_Reader/tree/master/certs) folder:
 
-## Integrity Warning: "Invalid Certificate Chain"
+```
+certs/
+├── EC_PK.bin, EC_PK.pem, EC_PK.txt   # G1 (Annex 1B) ERCA public key (+ description)
+├── ERCA Gen2 (1) Root Certificate.pem (+ .txt description)
+└── README.txt                        # expected file names and formats
+```
 
-**Symptom**: The integrity banner shows a red failure.
-
-**Explanation**: The signature check was performed but failed. This could indicate file tampering or a corrupted download.
-
-**What to do**: If you trust the source of the file, download it again from the card/unit and re-check. If the failure persists, treat the file's authenticity as unverified. Click the integrity banner for the full breakdown (TREP completeness, chain result, EF signatures).
+If a certificate generation is genuinely missing, obtain it from the official **EU Joint Research Centre** digital tachograph pages at [dtc.jrc.ec.europa.eu](https://dtc.jrc.ec.europa.eu/) and place it in `certs/` using the names described in `certs/README.txt`. **Do not disable signature verification, and do not substitute arbitrary or untrusted keys** — either would defeat the point of the check. If verification still cannot complete, treat the file's authenticity as unproven and report it if you believe the certificate should be present.
 
 ---
 
-## GUI Won't Start
+## Integrity warning: "Invalid Certificate Chain"
 
-**Symptom**: Running `python app/gui.py` produces an error or the window doesn't appear.
+**Symptom**: the integrity status shows a red failure.
 
-**Common fixes**:
+**Explanation**: the signature check ran and **failed**. This can indicate tampering **or** a corrupted download.
 
-1. **Missing dependencies**: Install all dependencies at once:
+**What to do**: if you trust the source of the file, download it again from the card/unit and re-check. If the failure persists, treat the file's authenticity as unverified. Open the **File Integrity** dialog for the full breakdown (TREP completeness, chain result, EF signatures).
+
+---
+
+## GUI won't start
+
+**Symptom**: running `python -m app.gui` errors out, or no window appears.
+
+Work through these in order:
+
+1. **Use the same virtual environment for everything.** Activate the venv you installed into, then run with its interpreter. Mixing a system Python with a venv installs is the most common cause of "module not found":
    ```bash
-   pip install -r requirements.txt
+   # POSIX
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   python -m app.gui
+   ```
+   ```powershell
+   # Windows PowerShell
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   python -m app.gui
    ```
 
-2. **Wrong Python version**: The GUI requires Python 3.10 or later. Check your version:
+2. **Python version**: the application requires **Python 3.10 or later**:
    ```bash
    python --version
    ```
 
-3. **macOS tkinter issues**: On macOS, the built-in Python may lack tkinter support. Install it via Homebrew:
+3. **Tcl/Tk / display problems** (these are OS components, not pip packages — reinstalling requirements will not fix them):
+   - **macOS**: a Python installed via Homebrew needs matching Tk bindings. Install the Tk package that matches your interpreter's version (for example `brew install python-tk@3.12` for Python 3.12; the plain `python-tk` formula tracks Homebrew's default Python). Recreate the venv afterwards so it picks up Tk. Confirm the binding directly by running `python -m tkinter` — it should open a small test window.
+   - **Linux**: install Tk for your distribution (for example `sudo apt install python3-tk`), and make sure you have a graphical display. A headless server or an SSH session without X forwarding (and without `$DISPLAY`) cannot show the window; run the GUI where a desktop session is available.
+   - Error text like `No module named '_tkinter'` or `no display name and no $DISPLAY environment variable` points to one of the above — not to a missing pip package.
+
+4. **Missing Dependencies**: install everything with the same interpreter:
    ```bash
-   brew install python-tk
+   python -m pip install -r requirements.txt
    ```
 
 ---
 
 ## "ImportError: No module named X"
 
-**Symptom**: A Python import error when running from source.
+**Symptom**: a Python import error when running from source — most often `ModuleNotFoundError: No module named 'core'`.
 
-**Fix**: Install the missing package or reinstall all dependencies:
+**Cause and fix**:
 
-```bash
-pip install -r requirements.txt
-```
+- **`No module named 'core'` or `No module named 'app'`** means you ran a file by path (`python app/cli.py`, `python app/gui.py`) instead of as a module. Run it as a module from the repository root:
+  ```bash
+  python -m app.cli file.ddd
+  ```
+  ```bash
+  python -m app.gui
+  ```
+- For any other missing package, install the requirements **into the active virtual environment**:
+  ```bash
+  python -m pip install -r requirements.txt
+  ```
 
-Note that `reportlab` is only needed for PDF export and `openpyxl` only for Excel export — parsing and JSON output work without them.
-
----
-
-## Performance Tips for Large Files
-
-Large `.ddd` files (90+ days of data, or vehicle unit files with detailed speed blocks) may take longer to process:
-
-1. **Use the CLI for batch processing**: The command-line interface is faster than the GUI for processing many files in a shell loop.
-2. **Export to JSON first, then analyze**: Parse the file once with JSON output, then use the JSON for repeated analysis instead of re-parsing the binary `.ddd`.
-3. **The GUI stays responsive**: Parsing runs in a background thread; the progress bar in the status bar shows when work is in progress.
+Note: `reportlab` is only needed for PDF export and `openpyxl` only for Excel export — JSON output and CSV export work without them. `cryptography` is **required** for normal parsing and is installed by `requirements.txt`.
 
 ---
 
-## Still Having Issues?
+## Performance tips for large files
 
-If none of the above resolves your problem:
+Large `.ddd` files (many days of data, or VU files with detailed speed blocks) may take longer to process:
 
-1. Run with verbose logging to capture detailed error information:
+1. **Use the CLI for batch processing**: it is faster than the GUI for processing many files in a shell loop.
+2. **Export to JSON first, then analyze**: parse once to JSON, then use the JSON for repeated analysis instead of re-parsing the binary `.ddd`.
+3. **The GUI stays responsive**: parsing runs in a background thread; the progress bar in the status bar shows when work is in progress.
+
+---
+
+## Still having issues?
+
+1. Run with verbose logging to capture detailed error information (same interpreter/venv):
    ```bash
-   python app/cli.py file.ddd --verbose --summary
+   python -m app.cli file.ddd --verbose --summary
    ```
 2. Check the [FAQ](FAQ) for other common questions.
 3. Open a [GitHub issue](https://github.com/Syax89/DDDTachograph_Reader/issues) with the verbose output and a description of your environment (OS, Python version, file generation).
+
+> **Before posting anything, redact it.** `.ddd` files, exports (JSON/Excel/CSV/PDF), console logs, and screenshots can all contain personal data — names, card numbers, plates, and GPS positions. Anonymize or strip these first. Never share a real driver's file, and do not attach a full unredacted report.
+
+---
+
+## See also
+
+- [Installation](Installation) · [FAQ](FAQ)
+- Source: [`certs/README.txt`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/certs/README.txt) · [`app/cli.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/cli.py) · [`core/utils/logger.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/core/utils/logger.py)

@@ -11,5 +11,7 @@
 - [Troubleshooting](Troubleshooting)
 
 **Links**
-- [Releases](https://github.com/Syax89/DDDTachograph_Reader/releases/latest)
+- [Latest Release](https://github.com/Syax89/DDDTachograph_Reader/releases/latest)
+- [Changelog](https://github.com/Syax89/DDDTachograph_Reader/blob/master/CHANGELOG.md)
+- [Repository](https://github.com/Syax89/DDDTachograph_Reader)
 - [Report an Issue](https://github.com/Syax89/DDDTachograph_Reader/issues)

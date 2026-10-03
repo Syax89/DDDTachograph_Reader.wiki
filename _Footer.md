@@ -1,1 +1,1 @@
-DDD Tachograph Reader — MIT License · [Source](https://github.com/Syax89/DDDTachograph_Reader) · This wiki mirrors [`docs/user`](https://github.com/Syax89/DDDTachograph_Reader/tree/master/docs/user)
+DDD Tachograph Reader — MIT License · [Repository](https://github.com/Syax89/DDDTachograph_Reader) · [README](https://github.com/Syax89/DDDTachograph_Reader#readme) · [Source docs](https://github.com/Syax89/DDDTachograph_Reader/tree/master/docs) · [Latest release](https://github.com/Syax89/DDDTachograph_Reader/releases/latest)
