@@ -2,7 +2,7 @@
 
 Welcome to **DDD Tachograph Reader**, an open-source tool for reading, exploring, and validating digital tachograph files (`.ddd` format). This manual covers everything you need to get started, whether you are a driver, fleet manager, workshop, or analyst.
 
-The current release is **v2.5.0 "Revolution"**, which adds interactive activity timelines, speed graphs, dashboards, and a re-engineered parser that recovers partial or malformed downloads.
+The current release is **v2.7.1 "Zero Known Issues"**, which resolves all logger test CI failures, completes retroactive B7/B8 process audit, and achieves full test coverage with zero known defects.
 
 ---
 
@@ -16,6 +16,7 @@ The current release is **v2.5.0 "Revolution"**, which adds interactive activity 
 | [Export Guide](Export-Guide) | Export formats: JSON, Excel, CSV, PDF |
 | [FAQ](FAQ) | Frequently asked questions |
 | [Troubleshooting](Troubleshooting) | Common problems and solutions |
+| [Changelog](https://github.com/Syax89/DDDTachograph_Reader/blob/master/CHANGELOG.md) | Full release history and version notes |
 
 ---
 
