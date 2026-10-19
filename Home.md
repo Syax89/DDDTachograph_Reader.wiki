@@ -24,17 +24,19 @@ For the current version and its notes, see the [latest release](https://github.c
 
 - **Reads** driver-card downloads and vehicle-unit (VU) downloads from all three digital tachograph generations.
 - **Explores** the parsed data through a tree of sections: identity, activities, vehicles used, places, events, faults, GNSS, VU records, calibrations, and more.
+- **Opens on a summary** — the file and its period, its integrity, the cardholder, the vehicle and the activity totals in one page — and can be driven entirely from the keyboard.
+- **Speaks 34 languages**, with a separate switch for translating the labels decoded from the file.
 - **Charts** daily activity timelines and (for VU files) per-day detailed speed graphs.
 - **Verifies** the cryptographic signature chain and card data signatures where the required trusted roots are available, and clearly reports where they are not.
 - **Reports** TREP download completeness for VU files and flags partial/corrupted downloads instead of silently dropping data.
-- **Exports** to JSON (full structured data), Excel, CSV, and PDF.
+- **Exports** to JSON (complete parsed data), Excel (typed cells and a Summary index), CSV, and PDF (cover, sections and a Technical Appendix).
 
 ### How to use it
 
 1. **Install:** download a pre-built build for your platform, or run from source — see the [Installation guide](Installation).
-2. **Open a file:** in the GUI, click **Open DDD file** and pick a `.ddd` download; or run `python -m app.cli yourfile.ddd` from the repository root.
-3. **Explore:** pick a section in the left-hand tree; charts and tables appear on the right.
-4. **Export:** use the Export menu (GUI) or the `--json` / `--excel` / `--csv` / `--pdf` flags (CLI).
+2. **Open a file:** in the GUI, click **Open DDD file** (or drop a `.ddd` file on the window, or pick one from **Recent files**) and choose a `.ddd` download; or run `python -m app.cli yourfile.ddd` from the repository root.
+3. **Explore:** pick a section in the left-hand tree; the summary, tables and charts appear on the right.
+4. **Export:** use the Export menu (GUI) or the `--json` / `--excel` / `--csv` / `--pdf` flags (CLI). Exported reports are always English.
 
 ---
 
@@ -64,7 +66,8 @@ The tool supports all three generations of digital tachographs:
 1. **Download** the build for your platform from [GitHub Releases](https://github.com/Syax89/DDDTachograph_Reader/releases/latest):
    - Windows: `TachoReader-v<version>-windows-x64.zip`
    - macOS: `TachoReader-v<version>-macos.dmg`
-2. **Launch** the application (extract the zip and run `TachoReader.exe` on Windows; open the DMG and drag `TachoReader.app` to Applications on macOS).
+   - Linux (x86_64): `TachoReader-v<version>-linux-x86_64.flatpak`
+2. **Launch** the application (extract the zip and run `TachoReader.exe` on Windows; open the DMG and drag `TachoReader.app` to Applications on macOS; `flatpak install --user` the bundle and run `io.github.Syax89.TachoReader` on Linux — see [Installation](Installation) for the unsigned-app prompts and the Flatpak sandbox).
 3. **Click "Open DDD file"** and select your `.ddd` file.
 4. **Explore** the parsed data, open the activity or speed charts, and export to PDF, Excel, CSV, or JSON.
 
@@ -77,6 +80,7 @@ For command-line usage, see the [CLI Guide](CLI-Guide).
 - **Local and private:** all parsing and verification happen on your own computer. There is no upload, telemetry, or data sharing. Note that **exports are not anonymized** — they contain the real decoded values from the file.
 - **Read-only:** parsing **reads** the original `.ddd` file rather than modifying it. Choose export destinations that are distinct from the source file, because an explicitly named export can overwrite an existing file. Keep the original binary for archival and legal purposes; a JSON or report export is not a cryptographic substitute for it.
 - **Not a compliance tool:** the tool decodes activity records and checks digital signatures. It does **not** evaluate driving-time or rest-period rules (e.g. EU 561/2006) and does not assess fines or legal compliance.
+- **The export is yours to name:** loading a file never modifies it, but an export destination you name yourself can overwrite an existing file. Save to a distinct path and keep the original `.ddd`.
 - **Integrity is reported, not guaranteed:** when the required trusted roots or signatures are unavailable, the data is still readable but its authenticity is **not** proven. The application reports the result rather than assuming trust from readable data.
 
 ---

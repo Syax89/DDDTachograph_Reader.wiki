@@ -10,6 +10,10 @@ python -m app.cli file.ddd
 
 `app/main.py` is a **compatibility entry point** that just delegates to the same CLI (`from app.cli import main`). It is not a separate, "advanced", or "minimal" CLI — it accepts exactly the same options.
 
+The CLI output is always **English**: the interface language and the *Translate file
+contents* preference do not apply to it, and neither do they change the files it
+writes.
+
 ---
 
 ## Basic Usage
@@ -52,6 +56,12 @@ python -m app.cli file.ddd --excel report.xlsx   # multi-sheet workbook
 python -m app.cli file.ddd --pdf   report.pdf    # formatted PDF report
 python -m app.cli file.ddd --csv   report.csv    # section-block CSV
 ```
+
+PDF and Excel need `reportlab` and `openpyxl`. Both are installed by
+`requirements.txt` and included in the packaged builds; in a source checkout without
+one of them that format is skipped, the failure is reported on standard error as
+`Warning: … generation failed: …`, the other formats are still written, and the
+process exits `1`. CSV and JSON need nothing extra.
 
 ### All formats at once
 

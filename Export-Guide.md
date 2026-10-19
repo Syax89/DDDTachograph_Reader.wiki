@@ -32,7 +32,7 @@ Binary fields are serialized as hex by a bytes-aware encoder, so a JSON export d
     "filename": "mock_g2_card.ddd",
     "generation": "G2 (Smart)",
     "integrity_check": "Invalid Certificate Chain",
-    "app_version": "2.7.1"
+    "app_version": "<reader version>"
   },
   "coverage": {
     "byte_accounted_pct": 100.0,
@@ -55,12 +55,41 @@ This real fragment shows that byte accounting and authenticity are **independent
 
 | Sheet | Contents |
 |-------|----------|
-| **Summary** | Overview with file, driver, and vehicle info, plus byte-accounted/unknown coverage |
+| **Summary** | Every summary fact (file, driver, vehicle, coverage), the parse/integrity problem rows tinted, a warnings-and-limits block, and an index of every sheet with its row count and an internal link |
 | **TREP Signatures** | Per-block (TREP) signature verification details — present only for VU files |
 | **VU Certificates** | The VU (CVC) certificates found in the file, when present. Driver-card certificates instead appear as the ordinary *Driver Card Certificates* data-section sheet. |
-| **One sheet per data section** | Daily activities, events, faults, places, GNSS records, etc. |
+| **Daily Activities** | One row per day: date, odometer, Drive/Work/Rest/Available/Unknown/Total |
+| **Monthly Activities** | The monthly subtotal rows of the same report, one highlighted row per month |
+| **One sheet per data section** | Events, faults, places, GNSS records, calibrations, etc. |
+| **Key/value sheets** | Card application, VU information, sensor identification, IC chip, … |
 
-Sheets have styled headers, alternating row stripes, auto-filters, and frozen header rows. **Each data section is capped at 50,000 rows**; a section with more rows is truncated and **a warning is written to the log**. The shortened sheet itself carries no in-workbook "truncated" marker, so use JSON when you need the complete parsed rows.
+Sheets have a wrapped header band, a frozen header row, auto-filters, hidden
+gridlines, alternating row stripes, print setup (landscape, fit to one page wide,
+header repeated) and column widths that leave room for the filter button.
+
+**Typed cells.** A column is typed only when its meaning is known, and a value only
+when it is exactly the shape the report prints: day dates and UTC timestamps become
+date/date-time cells (a timestamp keeps its zone in the format, `2024-11-26 04:28Z`,
+because Excel has no time zones), odometers and measured speeds become numbers, and
+the activity duration columns become `[h]:mm` durations so a monthly `48:00` stays a
+duration. Identifiers — card numbers, licence numbers, VINs, serials, plates,
+certificate references, hex material, codes and counters — stay text and keep their
+exact characters, and `N/A`, placeholders or malformed values are never guessed into
+a date or a number.
+
+**Row limit.** Each data section is capped at **50,000 report rows**, counted on the
+shared report rows *including* the monthly subtotals and applied before the
+daily/monthly split. A capped section now **discloses the cut inside the workbook**:
+on its own sheet ("Row limit: 3 of 7 rows exported …") and in the Summary, with the
+exported and available row counts and a pointer at the JSON export or the original
+file. The key/value sheets, the TREP signature list and the VU certificate list are
+not capped.
+
+**Known limitation — very long Summary values.** Excel cannot make a row taller than
+409.5 pt, about 27 wrapped lines at the Summary's column width. A Summary value
+longer than that is clipped visually, on screen and in print, while the cell keeps
+the full text. No data is lost — the same value is in the JSON — but the row cannot
+be read in one glance.
 
 **Best for**:
 - Sharing reports with non-technical staff
@@ -99,7 +128,36 @@ Because it is block-structured, CSV is well suited to quick inspection and to re
 
 ## PDF (.pdf)
 
-**What it contains**: a formatted **landscape A4** report with a cover page (summary stats — total drive/work/rest hours, active days, event count) followed by the data section tables. The activity records are also rendered as a **monthly report**: each month on its own page, with daily Drive / Work / Rest / Available / Unknown columns, daily totals, monthly subtotals, and monthly activity tables with durations formatted as HH:MM. **Each data section — including the transformed monthly activity output — is capped at 1,500 rows.** Longer sections are truncated; ordinary data sections carry an on-page note ("Truncated to 1500 rows…"), but monthly activity tables do not carry that note, so do not rely on the PDF alone for a complete record. Use **JSON** (uncapped) when you need every parsed row.
+**What it contains**: an A4 **landscape** report in three parts.
+
+1. **Cover** — file name, source and generation, when the report was generated, the
+   activity period taken from the daily records (UTC, and explicitly not a claim
+   about the download's retention period), the identity facts, the file state
+   (integrity, download completeness and every partial-parse warning the parser
+   recorded) and a totals grid: Drive, Work, Rest, Available, Unknown and Total in
+   `h:mm`, plus days with activity, events and faults.
+2. **Operational sections** — **Daily Activities** month by month (each month on its
+   own page, `h:mm` durations, bold shaded monthly subtotals), then the remaining
+   record sections in their usual order.
+3. **Technical Appendix** — signature checks, certificates, calibrations and
+   workshops, unit/sensor/card identification, and a closing *File & Parse Details*
+   block (file size, byte coverage, reader version).
+
+Records wider than ten columns (calibrations, certificates, power interruptions, VU
+identifications) are printed as one field/value card per record, numbered, instead of
+being squeezed into unreadable columns; a card longer than a page repeats its record
+number and header. Blank and header-only trailing pages are gone, and a long file
+name is shortened in the footer rather than run into the page number.
+
+**Row limit.** Each list section — the daily activity table and every record table —
+stops at **1,500 rows** and says so on the page, naming the rows exported and
+pointing at the JSON export. The monthly subtotal rows are rows of the same cap, so a
+month cut before its subtotal is labelled as partial instead of being shown with an
+empty name, and a capped section whose retained rows carry no displayable value still
+discloses the cut. The cover's totals are computed from **every** daily record in the
+input, so they can exceed the capped tables below them. Dictionary sections and the
+special TREP / VU-certificate lists are not capped. Use **JSON** when you need every
+parsed row.
 
 **Best for**:
 - Reports for record-keeping

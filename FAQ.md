@@ -126,7 +126,39 @@ No. Parsing **reads** the `.ddd` source rather than modifying it, so the origina
 
 ### Does the tool work on Linux?
 
-The application is developed and tested on Windows and macOS. If you are comfortable running Python scripts, you can use the from-source installation on Linux by running `python -m app.gui` or the CLI (`python -m app.cli`). Linux is not an officially supported platform for the pre-built executables. Running the GUI on Linux needs a working Tcl/Tk and a graphical display — see [Troubleshooting](Troubleshooting).
+Yes. Releases include a **Linux x86_64 Flatpak** (`io.github.Syax89.TachoReader`)
+next to the native Windows and macOS builds. It needs Flatpak installed, and on a
+Wayland session it runs through XWayland. The bundle is self-contained, gets
+read/write access to your home directory and no network access, so files on USB
+sticks or other mounts need an explicit override:
+
+```bash
+flatpak install --user ./TachoReader-vX.Y.Z-linux-x86_64.flatpak
+flatpak run io.github.Syax89.TachoReader
+flatpak override --user --filesystem=/run/media/$USER io.github.Syax89.TachoReader
+```
+
+It is an unsigned sideload rather than a Flathub listing, so updating means
+installing the next release file. Running from Python source works too
+(`python -m app.gui`, `python -m app.cli`). See [Installation](Installation) and
+[Troubleshooting](Troubleshooting).
+
+---
+
+### In which languages is the interface available?
+
+34: English, the 23 other official EU languages, Norwegian, Icelandic, Russian,
+Ukrainian, Belarusian, Turkish, Serbian, Bosnian, Albanian and Macedonian. The
+language button in the top bar lists them — each written in its own language — and
+remembers your choice. English is the default and anything a translation does not
+cover falls back to English.
+
+Labels **decoded from the file** (activity names, country names, record purposes,
+event descriptions) stay exactly as the decoder names them unless you tick
+**Translate file contents** in the same menu. Free text from the file — names,
+addresses, plates — identifiers and timestamps are never translated, and neither
+are the exported reports: those are always English, so a report can be filed and
+compared without depending on the interface language. See the [GUI Guide](GUI-Guide).
 
 ---
 

@@ -116,13 +116,79 @@ Note: `reportlab` is only needed for PDF export and `openpyxl` only for Excel ex
 
 ---
 
+## Drag & drop does nothing
+
+**Symptom**: dropping a `.ddd` file on the window has no effect, and the empty pane
+shows no "or drop it here" hint.
+
+**Explanation**: drag & drop comes from the optional `tkinterdnd2` package and the
+`tkdnd` binary it ships with. When either is missing, the application starts
+normally with the feature silently off — no hint, nothing else changed.
+
+**What to do**: when running from source, install the requirements
+(`python -m pip install -r requirements.txt`) and restart; the packaged builds
+include it. **Open DDD file** and the recent-files list always work.
+
+---
+
+## The language did not change
+
+**Symptom**: a language was picked but the window still shows the old one, or the
+tick jumped back.
+
+**Explanation**: switching language restarts the application window in the new
+language and reopens the file you were viewing. The switch is refused — and the
+menu returns to the active language — while a file is being parsed, drawn or
+exported, so no work is lost. The same happens if the per-user settings file cannot
+be written; a warning is shown.
+
+**What to do**: wait until the file is on screen (or the export finished) and choose
+the language again. If the warning returns, make sure the settings file is writable:
+`%APPDATA%\TachoReader\settings.json` on Windows,
+`~/Library/Application Support/TachoReader/settings.json` on macOS,
+`~/.config/TachoReader/settings.json` on Linux.
+
+The **Translate file contents** tick under the language list is different: it does
+not restart anything, it re-renders the open file in place, so it changes the cells
+rather than the window's own text.
+
+---
+
+## Recent files is empty, or a file disappeared from it
+
+**Symptom**: the empty pane shows no **Recent files**, or a file used yesterday is
+missing.
+
+**Explanation**: the list holds the last 8 files that were parsed **successfully**,
+and only shows the ones that still exist. A file on an unplugged USB stick or a
+deleted download is hidden without being forgotten, so it returns once the drive is
+mounted again; a file that failed to parse is never added.
+
+**What to do**: open the file from its current location; it is recorded again. The
+history lives in the same per-user `settings.json` as the language.
+
+---
+
+## "Export Unavailable" when saving a PDF or Excel file
+
+**Symptom**: the Export menu shows a warning instead of asking where to save.
+
+**Explanation**: PDF export needs `reportlab` and Excel export needs `openpyxl`. When
+one is missing — typically in a source checkout — that format is unavailable and the
+dialog says so. CSV and JSON keep working.
+
+**What to do**: `python -m pip install -r requirements.txt`, or install the single
+package. The packaged Windows, macOS and Linux builds include both.
+
+---
+
 ## Performance tips for large files
 
 Large `.ddd` files (many days of data, or VU files with detailed speed blocks) may take longer to process:
 
 1. **Use the CLI for batch processing**: it is faster than the GUI for processing many files in a shell loop.
 2. **Export to JSON first, then analyze**: parse once to JSON, then use the JSON for repeated analysis instead of re-parsing the binary `.ddd`.
-3. **The GUI stays responsive**: parsing runs in a background thread; the progress bar in the status bar shows when work is in progress.
+3. **The GUI stays responsive**: a progress bar in the status bar keeps moving while a file loads, and Open/Export are disabled only until the file is on screen.
 
 ---
 
