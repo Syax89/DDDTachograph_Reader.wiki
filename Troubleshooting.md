@@ -146,7 +146,7 @@ be written; a warning is shown.
 the language again. If the warning returns, make sure the settings file is writable:
 `%APPDATA%\TachoReader\settings.json` on Windows,
 `~/Library/Application Support/TachoReader/settings.json` on macOS,
-`~/.config/TachoReader/settings.json` on Linux.
+`~/.config/TachoReader/settings.json` on Linux (`$XDG_CONFIG_HOME/TachoReader/settings.json` when `XDG_CONFIG_HOME` is set).
 
 The **Translate file contents** tick under the language list is different: it does
 not restart anything, it re-renders the open file in place, so it changes the cells

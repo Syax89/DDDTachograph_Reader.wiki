@@ -59,9 +59,10 @@ python -m app.cli file.ddd --csv   report.csv    # section-block CSV
 
 PDF and Excel need `reportlab` and `openpyxl`. Both are installed by
 `requirements.txt` and included in the packaged builds; in a source checkout without
-one of them that format is skipped, the failure is reported on standard error as
-`Warning: … generation failed: …`, the other formats are still written, and the
-process exits `1`. CSV and JSON need nothing extra.
+one of them that format is skipped, the failure is reported on standard error as a
+`Warning: …` line (for a missing `reportlab`: `Warning: PDF export requires
+reportlab (pip install reportlab): …`; other failures read `Warning: … generation
+failed: …`), the other formats are still written, and the process exits `1`. CSV and JSON need nothing extra.
 
 ### All formats at once
 
