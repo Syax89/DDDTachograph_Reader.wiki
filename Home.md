@@ -24,7 +24,7 @@ For the current version and its notes, see the [latest release](https://github.c
 
 - **Reads** driver-card downloads and vehicle-unit (VU) downloads from all three digital tachograph generations.
 - **Explores** the parsed data through a tree of sections: identity, activities, vehicles used, places, events, faults, GNSS, VU records, calibrations, and more.
-- **Opens on a summary** — the file and its period, its integrity, the cardholder, the vehicle and the activity totals in one page — and can be driven entirely from the keyboard.
+- **Opens on a summary** — the file and its period, its integrity, the cardholder, the vehicle and the activity totals in one page — and its main parts can be used from the keyboard.
 - **Speaks 34 languages**, with a separate switch for translating the labels decoded from the file.
 - **Charts** daily activity timelines and (for VU files) per-day detailed speed graphs.
 - **Verifies** the cryptographic signature chain and card data signatures where the required trusted roots are available, and clearly reports where they are not.
