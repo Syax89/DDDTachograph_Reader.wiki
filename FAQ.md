@@ -78,7 +78,7 @@ The reader sweeps bytes missed by the structural walk and classifies them as pad
 
 The parser is deterministic-first and resilient: it decodes according to the specification wherever possible and falls back to best-effort recovery only when needed. For VU downloads it reports **TREP completeness** (which mandatory sections are present, missing, or suspect). If a file is genuinely partial or corrupted, the reader shows a **CORRUPTED / PARTIAL FILE** view listing what was recovered and what was discarded.
 
-Anything reconstructed by salvage, and any value recovered heuristically, is flagged as **low confidence** so it is never confused with cleanly decoded data. Implausible values (for example an impossible speed) are dropped rather than displayed. Reading a file successfully does **not** by itself mean the data is authentic — that depends on the signature checks below.
+Anything reconstructed by salvage, and any value recovered heuristically, is flagged as **low confidence** so it is never confused with cleanly decoded data. An unusable value — an odometer at its "not available" sentinel, a timestamp outside the calendar the reader can render — is reported as not available beside the raw number it came from, and the record that carries it is still listed: the value is withheld, never the record. Plausibility windows only gate the recovery scan; they never delete a record the file declares. Reading a file successfully does **not** by itself mean the data is authentic — that depends on the signature checks below.
 
 ---
 

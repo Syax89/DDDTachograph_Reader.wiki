@@ -18,13 +18,17 @@ writes.
 
 ## Basic Usage
 
-### Default: summary **and** JSON to screen
+### Default: the JSON on standard output
 
 ```bash
 python -m app.cli file.ddd
 ```
 
-With no output flags, the CLI prints a **human-readable summary** (file metadata, integrity status, driver/vehicle identity, activity totals) **followed by the full JSON** to standard output. It is **not** pure JSON — do not pipe it directly into a JSON parser.
+With no output flags, the CLI prints the **compact human summary** and the **full JSON**. The JSON owns standard output and the summary goes to standard error, so the parsed structure can be piped straight into another tool while a human reading the terminal still sees both:
+
+```bash
+python -m app.cli file.ddd | jq '.metadata.integrity_check'
+```
 
 ### Summary only
 
@@ -47,7 +51,13 @@ python -m app.cli file.ddd --json
 # Creates something like: file_20260612_143022.json
 ```
 
-Auto names are `<basename>_<timestamp>.<ext>`; if that name already exists, a numeric suffix (`_1`, `_2`, …) is added **to select an unused filename**. This non-colliding behaviour applies **only to auto names** — an **explicit** path is used exactly as given, so `--json report.json` (or any explicit path) **can overwrite** an existing file. When a file is written, the CLI also prints the generated-file list (unless `--quiet`).
+Auto names are `<basename>_<timestamp>.<ext>` and are second-granular: a second run in the same second gets a numeric suffix (`file_20260612_143022_1.json`) so an auto name never overwrites. This non-colliding behaviour applies **only to auto names** — an **explicit** path is used exactly as given (so `--json report.json` **can overwrite** an existing file), with one exception: `-` means standard output.
+
+```bash
+python -m app.cli file.ddd --json - > parsed.json
+```
+
+When a file is written, the CLI also prints the generated-file list (unless `--quiet`).
 
 ### Export formats
 
@@ -97,14 +107,14 @@ python -m app.cli file.ddd --verbose --summary
 | `--csv` | `[FILE]` | Generate CSV report (optional output path) |
 | `--all` | `[DIR]` | Generate all formats into a directory (default `<basename>_output`) |
 | `--summary` | — | Show the compact text summary on screen |
-| `--version` | — | Print the program version and exit |
+| `--version` | — | Print the reader version (`TachoReader 2.9.0`) and exit |
 | `-v`, `--verbose` | — | Verbose debug output |
-| `-q`, `--quiet` | — | Suppress screen output (default stdout and the generated-file list) |
+| `-q`, `--quiet` | — | Suppress screen output (the default summary+JSON stdout and the generated-file list); `--json -` still writes the JSON to standard output |
 
 ### What `--quiet` does and does not do
 
-- **Suppresses** the default summary+JSON stdout and the "generated files" listing.
-- **Does not suppress** the summary requested explicitly: `--summary --quiet` still prints the summary.
+- **Suppresses** the default summary+JSON stdout, an explicitly requested `--summary`, and the "generated files" listing.
+- **Does not suppress** `--json -`: that flag explicitly asks for the JSON on standard output, so `-q --json -` still prints the payload there. This is the one exception; redirect it if only the file matters (`--json out.json --quiet`).
 - **Does not suppress** warnings and errors, which always go to **standard error**. So a run that only writes files can still print messages to stderr.
 
 ### Exit codes
@@ -112,7 +122,7 @@ python -m app.cli file.ddd --verbose --summary
 | Code | Meaning |
 |------|---------|
 | `0` | Success (also `--help` and `--version`) |
-| `1` | File not found, a parsing error, an export failure, or an invalid `--all` path (exists but is not a directory, or the output directory cannot be created) |
+| `1` | File not found, a parsing error, a file that carries no decodable tachograph structure (`Error: no tachograph structure was decoded` — no card, VU or certificate record could be decoded from it), an export failure, or an invalid `--all` path (exists but is not a directory, or the output directory cannot be created) |
 | `2` | Command-line usage error (argparse) — for example a missing positional `file` or an unknown option |
 
 Usage errors are reported by argparse, which exits `2`; the file/parse/export failures above exit `1`. There is no separate code for a "successful parse with warnings" — warnings go to stderr but do not change the exit status.
@@ -121,16 +131,17 @@ Usage errors are reported by argparse, which exits `2`; the file/parse/export fa
 
 ## Machine-readable use
 
-For scripting, write JSON to a file and parse that file — do not parse the default stdout, which also contains the human summary:
+For scripting, pipe the default stdout straight into a parser (the summary goes to standard error), or ask for a JSON file and parse that:
 
 ```bash
+python -m app.cli file.ddd | jq '.driver'
+python -m app.cli file.ddd --json - | jq '.metadata.integrity_check'
+
 python -m app.cli file.ddd --json parsed.json --quiet
-jq '.driver' parsed.json
-jq '.metadata.integrity_check' parsed.json
 jq '.activities[].date' parsed.json
 ```
 
-`--quiet` keeps stdout clean while `--json parsed.json` writes the structured result. The file is written with a bytes-aware JSON encoder, so binary fields are rendered as hex rather than failing.
+`--quiet` keeps stdout clean while `--json parsed.json` writes the structured result, and `--json -` writes it to stdout. The JSON is written with a bytes-aware encoder, so binary fields are rendered as hex rather than failing.
 
 ---
 

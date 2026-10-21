@@ -26,10 +26,11 @@ For the current version and its notes, see the [latest release](https://github.c
 - **Explores** the parsed data through a tree of sections: identity, activities, vehicles used, places, events, faults, GNSS, VU records, calibrations, and more.
 - **Opens on a summary** — the file and its period, its integrity, the cardholder, the vehicle and the activity totals in one page — and its main parts can be used from the keyboard.
 - **Speaks 34 languages**, with a separate switch for translating the labels decoded from the file.
-- **Charts** daily activity timelines and (for VU files) per-day detailed speed graphs.
+- **Charts** daily activity timelines — driving, work, availability and rest, plus the minutes that are none of them — and (for VU files) per-day detailed speed graphs.
 - **Verifies** the cryptographic signature chain and card data signatures where the required trusted roots are available, and clearly reports where they are not.
 - **Reports** TREP download completeness for VU files and flags partial/corrupted downloads instead of silently dropping data.
 - **Exports** to JSON (complete parsed data), Excel (typed cells and a Summary index), CSV, and PDF (cover, sections and a Technical Appendix).
+- **Help built in** — the project's links and an About box, in the macOS menu bar and from a Help button on Windows and Linux.
 
 ### How to use it
 
