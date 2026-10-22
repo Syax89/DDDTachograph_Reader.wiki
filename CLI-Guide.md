@@ -107,7 +107,7 @@ python -m app.cli file.ddd --verbose --summary
 | `--csv` | `[FILE]` | Generate CSV report (optional output path) |
 | `--all` | `[DIR]` | Generate all formats into a directory (default `<basename>_output`) |
 | `--summary` | — | Show the compact text summary on screen |
-| `--version` | — | Print the reader version (`TachoReader 2.9.0`) and exit |
+| `--version` | — | Print the installed reader version and exit |
 | `-v`, `--verbose` | — | Verbose debug output |
 | `-q`, `--quiet` | — | Suppress screen output (the default summary+JSON stdout and the generated-file list); `--json -` still writes the JSON to standard output |
 
