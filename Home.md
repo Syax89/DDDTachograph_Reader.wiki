@@ -80,7 +80,7 @@ For command-line usage, see the [CLI Guide](CLI-Guide).
 
 - **Local and private:** all parsing and verification happen on your own computer. There is no upload, telemetry, or data sharing. Note that **exports are not anonymized** — they contain the real decoded values from the file.
 - **Read-only:** parsing **reads** the original `.ddd` file rather than modifying it. Choose export destinations that are distinct from the source file, because an explicitly named export can overwrite an existing file. Keep the original binary for archival and legal purposes; a JSON or report export is not a cryptographic substitute for it.
-- **Not a compliance tool:** the tool decodes activity records and checks digital signatures. It does **not** evaluate driving-time or rest-period rules (e.g. EU 561/2006) and does not assess fines or legal compliance.
+- **Not a compliance tool:** the tool decodes activity records and checks digital signatures. Its Regulation (EC) No 561/2006 analysis (`--rules`, driver cards) is **indicative only**; it is not a legal determination and does not assess fines.
 - **The export is yours to name:** loading a file never modifies it, but an export destination you name yourself can overwrite an existing file. Save to a distinct path and keep the original `.ddd`.
 - **Integrity is reported, not guaranteed:** when the required trusted roots or signatures are unavailable, the data is still readable but its authenticity is **not** proven. The application reports the result rather than assuming trust from readable data.
 

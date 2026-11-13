@@ -169,6 +169,12 @@ parsed row.
 
 ---
 
+## GPX and KML (.gpx, .kml)
+
+GNSS positions for a map application (generation 2 / 2.2 files; generation 1 records none, so its file is empty but valid). The route, taken from the positions recorded every 3 h of accumulated driving, is a track; the start and end of each daily work period, border crossings and load/unload operations are waypoints. Positions without a valid fix are left out and no driver name or card number is written. Use **Export → GPX / KML** in the window or `--gpx` / `--kml` on the command line; they are not part of `--all`.
+
+---
+
 ## Value handling in the formatted reports
 
 The formatted formats apply a shared presentation layer, so they differ from the raw decoded values:
@@ -188,6 +194,7 @@ The formatted formats apply a shared presentation layer, so they differ from the
 | "My boss wants a spreadsheet to review" | Excel |
 | "We need a printable report" | PDF |
 | "I'm importing into our ERP system" | JSON (or CSV for block-oriented feeders) |
+| "I want the route on a map" | GPX or KML |
 | "Send me everything" | `--all` (JSON + PDF + Excel + CSV) |
 
 ---

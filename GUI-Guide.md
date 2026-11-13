@@ -29,7 +29,7 @@ what you have installed.
 | Control | Action |
 |---------|--------|
 | **Open DDD file** (icon + label) | Opens a file dialog to select a `.ddd` file |
-| **Export** (icon + label) | Drop-down menu: PDF (.pdf), Excel (.xlsx), CSV (.csv), JSON (.json) |
+| **Export** (icon + label) | Drop-down menu: PDF (.pdf), Excel (.xlsx), CSV (.csv), JSON (.json), GPX (.gpx), KML (.kml) |
 | **Language** (globe + current language) | Opens the language menu — see [Languages](#languages) |
 | **Help** | Opens the Help window with the project's links (Windows and Linux only — on macOS it is a menu, see [Help and About](#help-and-about)) |
 | File label | Name of the currently loaded file |
@@ -287,6 +287,7 @@ The **Export** menu saves the currently loaded file's data:
 | **Excel** | Multi-sheet workbook (.xlsx) with typed cells (dates, timestamps, numbers, durations), a Summary sheet that indexes every sheet, and the activity report split into `Daily Activities` and `Monthly Activities` |
 | **CSV** | All sections in one semicolon-separated UTF-8 file, separated by titled blocks |
 | **JSON** | The complete parsed structure with all decoded fields — not a byte copy of the original file |
+| **GPX / KML** | GNSS positions for a map: the route as a track, daily work period places, border crossings and load/unload operations as waypoints. No driver or card identifier is written; a generation 1 file gives an empty, valid document |
 
 Exports are always English. A progress bar shows while a file is written; click a
 format, choose a save location, and the file is produced. Filtering and sorting on

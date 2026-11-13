@@ -84,7 +84,7 @@ Anything reconstructed by salvage, and any value recovered heuristically, is fla
 
 ### Does the tool check driving-time rules (EU 561/2006)?
 
-No. The tool is a **parser and integrity-checker**: it decodes the recorded activities and verifies the digital signatures where possible, but it does **not** evaluate driving-time or rest-period rules, does not determine legal compliance, and does not estimate fines. You can export the data (JSON or Excel) and run your own analysis.
+Partly, and only as an indication. The command line can check a driver card's recorded activity against the driving-time, break and rest rules of Regulation (EC) No 561/2006 (`tacho-cli card.ddd --rules`). Results are **infringements** or **indeterminate** where the data cannot decide, and several rules (crew mode, derogations, ferry/train interruptions) are not modelled. It is not a legal determination and does not estimate fines. See the [CLI Guide](CLI-Guide).
 
 ---
 
