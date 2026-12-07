@@ -1,78 +1,94 @@
 # Command-Line Interface (CLI) Guide
 
-The command-line interface lives in `app/cli.py`. Run it **as a module from the repository root**:
+The DDD Tachograph Reader provides `app/cli.py` for command-line parsing, export,
+and reporting. `app/main.py` is a compatibility entry point that delegates to the
+same CLI. Run both **as modules from the repository root** — calling
+`python app/cli.py` by path fails with `ModuleNotFoundError: No module named
+'core'`, because the package root is not on the import path:
 
 ```bash
-python -m app.cli file.ddd
+python -m app.cli --help
+python -m app.main --help   # identical
 ```
 
-> **Do not run it as a file path.** `python app/cli.py` (or `python app/cli.py --help`) fails with `ModuleNotFoundError: No module named 'core'`, because the repository root is not then on the import path. Alternatively, run `python -m app.cli` always.
-
-`app/main.py` is a **compatibility entry point** that just delegates to the same CLI (`from app.cli import main`). It is not a separate, "advanced", or "minimal" CLI — it accepts exactly the same options.
-
-The CLI output is always **English**: the interface language and the *Translate file
-contents* preference do not apply to it, and neither do they change the files it
-writes.
+The CLI is meant for scripts and automation: it never opens a window, its output
+is always English (the interface language and the *Translate file contents*
+preference do not apply here), and it writes nothing except the files you ask
+for.
 
 ---
 
 ## Basic Usage
 
-### Default: the JSON on standard output
+With a file and no output flag, the CLI prints the compact summary **and** the
+JSON. The JSON owns standard output and the summary goes to standard error, so
+the parsed structure can be piped straight into another tool while a human
+reading the terminal still sees both:
 
 ```bash
 python -m app.cli file.ddd
-```
-
-With no output flags, the CLI prints the **compact human summary** and the **full JSON**. The JSON owns standard output and the summary goes to standard error, so the parsed structure can be piped straight into another tool while a human reading the terminal still sees both:
-
-```bash
 python -m app.cli file.ddd | jq '.metadata.integrity_check'
 ```
 
-### Summary only
+### Parse and Display Summary
 
 ```bash
 python -m app.cli file.ddd --summary
 ```
 
-Prints the same human summary but suppresses the JSON on stdout.
+The summary shows file metadata (type and generation), signature verification
+status, driver and vehicle identity, and per-activity totals (drive / work /
+available / rest) computed from the daily activity records. For a vehicle-unit
+download it also reports TREP completeness as `OK:` or `Warning:`.
 
-### JSON output to a file
+### JSON Output
+
+The default invocation above already prints the JSON after the summary. To keep
+the parsed structure on its own, write it to a file:
 
 ```bash
 python -m app.cli file.ddd --json output.json
 ```
 
-`--json` (and `--pdf`, `--excel`, `--csv`) accept an **optional** path. If you omit it, an auto-named file is created **in the current working directory**:
+With `--json` and no filename, an auto-named file is written to the current
+directory:
 
 ```bash
 python -m app.cli file.ddd --json
-# Creates something like: file_20260612_143022.json
+# Creates: ./file_20261019_143022.json
 ```
 
-Auto names are `<basename>_<timestamp>.<ext>` and are second-granular: a second run in the same second gets a numeric suffix (`file_20260612_143022_1.json`) so an auto name never overwrites. This non-colliding behaviour applies **only to auto names** — an **explicit** path is used exactly as given (so `--json report.json` **can overwrite** an existing file), with one exception: `-` means standard output.
+Auto names are second-granular and never overwrite: a second run in the same
+second gets a numeric suffix (`file_20261019_143022_1.json`). An explicit path is
+used exactly as given — except `-`, which means standard output:
 
 ```bash
-python -m app.cli file.ddd --json - > parsed.json
+python -m app.cli file.ddd --json - > result.json
 ```
 
-When a file is written, the CLI also prints the generated-file list (unless `--quiet`).
+The JSON is the **complete parsed output** of the reader — metadata, driver,
+vehicle, activities, records, raw tags and verification results — and not a
+reversible copy of the original `.ddd` file. Keep the source file for archival.
 
-### Export formats
+### Export Formats
+
+**Excel** (multi-sheet workbook, typed cells):
 
 ```bash
-python -m app.cli file.ddd --excel report.xlsx   # multi-sheet workbook
-python -m app.cli file.ddd --pdf   report.pdf    # formatted PDF report
-python -m app.cli file.ddd --csv   report.csv    # section-block CSV
+python -m app.cli file.ddd --excel report.xlsx
 ```
 
-PDF and Excel need `reportlab` and `openpyxl`. Both are installed by
-`requirements.txt` and included in the packaged builds; in a source checkout without
-one of them that format is skipped, the failure is reported on standard error as a
-`Warning: …` line (for a missing `reportlab`: `Warning: PDF export requires
-reportlab (pip install reportlab): …`; other failures read `Warning: … generation
-failed: …`), the other formats are still written, and the process exits `1`. CSV and JSON need nothing extra.
+**PDF** (formatted report with cover and Technical Appendix):
+
+```bash
+python -m app.cli file.ddd --pdf report.pdf
+```
+
+**CSV** (one semicolon-separated UTF-8 block per section):
+
+```bash
+python -m app.cli file.ddd --csv report.csv
+```
 
 **GNSS positions for a map** (G2/G2.2 files; generation 1 records no
 positions, so its file is empty but valid):
@@ -88,26 +104,37 @@ operations are waypoints. No driver name or card number is written. GPX/KML
 are not part of `--all`; a bare `--gpx`/`--kml` next to `--all` writes into
 that directory, and in a batch `--gpx DIR`/`--kml DIR` write one file per input.
 
-### All formats at once
+**All formats at once** (JSON, PDF, Excel, CSV into a directory):
 
 ```bash
 python -m app.cli file.ddd --all output_dir/
 ```
 
-`--all` writes JSON, PDF, Excel, and CSV. Rules:
+`--all` creates the directory if needed and can be combined with explicit file
+names; a bare `--json` / `--pdf` / `--excel` / `--csv` inside `--all` writes the
+auto-named file into that directory instead of the current one. If the path
+exists and is not a directory, the CLI stops with an error. A bare `--all` uses
+`<file>_output/`.
 
-- With an explicit directory, the four files are written into it (created if needed). If the path exists and is **not** a directory, the CLI stops with an error.
-- With no value (`--all`), the directory is `<basename>_output`.
-- An **explicit** format path overrides `--all` for that format. For example, `--all out/ --json custom.json` writes `custom.json`, and the PDF/Excel/CSV into `out/`.
+Exports are written as they are generated: if one format fails (for example a
+missing `reportlab`), the others are still produced, the failure is reported on
+standard error as a `Warning: …` line (for a missing `reportlab`: `Warning: PDF export
+requires reportlab (pip install reportlab): …`; other failures read
+`Warning: … generation failed: …`), and the process exits non-zero.
 
 ### Driving and Rest Times (Regulation (EC) No 561/2006)
 
 `--rules` adds an **indicative** check of a driver card's recorded activity
-against the driving-time, break and rest rules of Regulation (EC) No 561/2006:
+against the driving-time, break and rest rules of Regulation (EC) No 561/2006.
+The window shows the same results for a driver card, in the Daily Activities
+dashboard (see the [GUI Guide](GUI-Guide#driving-and-rest-times-regulation-ec-no-5612006)):
+it runs this analysis and has no check of its own; its *Transport type* menu is
+`--transport` (*Not specified* is the default of both). On the command line:
 
 ```bash
 python -m app.cli card.ddd --rules              # text report on screen
 python -m app.cli card.ddd --rules --json -     # JSON, with the report under "regulation_561"
+python -m app.cli card.ddd --rules --transport goods   # rule out the passenger-only derogations
 ```
 
 On its own, `--rules` prints only the report (add `--summary` for the summary
@@ -122,21 +149,49 @@ periods running over midnight are measured as a whole:
 
 | Rule | Article | Limit |
 |------|---------|-------|
-| Break after driving | 7 | 4 h 30 driving, then 45 min — or 15 min followed by 30 min — of rest |
+| Break after driving | 7 | 4 h 30 driving, then 45 min — or 15 min followed by 30 min — of rest (occasional passenger services, from 22 May 2024: two breaks of at least 15 min each, 45 min in total, in either order) |
 | Daily driving | 6(1) | 9 h between two daily rests, 10 h at most twice per fixed week |
 | Weekly / fortnightly driving | 6(2), 6(3) | 56 h per Monday–Sunday week, 90 h in two consecutive weeks |
 | Daily rest | 8(1)–(2) | 11 h (or 3 h + 9 h, or reduced 9 h) within 24 h of the previous rest |
 | Reduced daily rests | 8(4) | at most three between two weekly rests |
-| Weekly rest | 8(6) | starts within six 24-hour periods of the previous one; two per two weeks, one of them ≥ 45 h |
+| Weekly rest | 8(6), 8(9) | starts within six 24-hour periods of the previous one; two per two weeks, one of them ≥ 45 h; a rest falling in two weeks counts in one of them, not both |
 
 Only *Rest* counts as a break or rest: *Work* and *Availability* do not. A
 finding is either an **infringement** or **indeterminate**. Periods the card did
 not record (card not inserted, missing days, the time after the download) can
 never produce an infringement: when a result depends on whether such a period
-was rest, it is indeterminate. Periods recorded in crew mode make break and
+was rest, it is indeterminate. That includes the weekly rests of two consecutive
+weeks: unrecorded time that, read as two weekly rests with a short activity
+between them, would meet art. 8(6) and 8(9) makes the result indeterminate, not
+an infringement. Periods recorded in crew mode make break and
 daily results indeterminate too, because the multi-manning rules are not
-modelled; nor are reduced-weekly-rest compensation, ferry/train interruptions,
-derogations and exemptions (the report lists them under *Not modelled*).
+modelled; nor are reduced-weekly-rest compensation, art. 12 departures and
+exemptions (the report lists them under *Not modelled*).
+
+Driving the card records as **out of scope** (OUT) is not driving time. Around
+a recorded **ferry/train crossing** a rest may be interrupted twice, for 1 h in
+total (art. 9(1)), over any number of crossings, provided the rest without the
+interruptions still reaches 11 h; the interruptions never count as rest. Some derogations depend on facts the card does not record, so a finding
+they could lift is **indeterminate**: two consecutive reduced weekly rests in
+international goods transport (art. 8(6)), and for occasional passenger
+services the split break (art. 7, from 22 May 2024), the daily rest within
+25 h (art. 8(2a), from 22 May 2024; the card does not record where a service
+starts or ends, so every use stays indeterminate) and the
+weekly rest postponed up to twelve days (art. 8(6a)).
+`--transport goods` or `--transport passenger` rules out the other sector's
+derogations.
+
+The weeks of art. 4(i) run from Monday 00:00 to the next Monday 00:00 in UTC, the
+time the tachograph records. Regulation (EC) No 561/2006 names no time zone and
+the program does not know which one a check uses, so a result near the start or
+end of a week can differ. `--week-timezone NAME` counts the weeks in an IANA
+zone instead (for example `--week-timezone Europe/Rome`); a week is then 167 or
+169 hours long around a change of the clock. It applies to `--rules` and to
+`--period-report`; a name that does not exist is an error. Instants in the
+results stay in UTC; a weekly result (weekly or two-week driving, weekly rests in two
+weeks) also gives its week as `local_start` / `local_end`, Monday 00:00 in the zone with
+the offset, and the text report prints those. The report says which zone the weeks were
+counted in.
 
 Vehicle-unit downloads are not analysed: a vehicle unit records per vehicle and
 card slot, not per driver, so the report only says so. Analyse the driver card.
@@ -145,13 +200,26 @@ card slot, not per driver, so the report only says so. Analyse the driver card.
 > the recorded data and a subset of the Regulation; use it to find periods
 > worth a closer look, not to decide whether a driver broke the law.
 
-### Verbose output
+### Verbose Output
+
+Use `-v` or `--verbose` for detailed debug logs and full Python tracebacks on errors:
 
 ```bash
 python -m app.cli file.ddd --verbose --summary
 ```
 
-`-v` / `--verbose` raises the parser's own diagnostics to debug level and prints full tracebacks on errors.
+### Quiet Output
+
+`-q` / `--quiet` suppresses everything on screen, so only the files are written:
+
+```bash
+python -m app.cli file.ddd --pdf report.pdf --quiet
+```
+
+`--json -` is the one exception: it explicitly asks for the JSON on standard
+output, so `-q --json -` still prints the payload there (and nothing else —
+summary, warnings and progress stay silent). Redirect it if only the file
+matters: `python -m app.cli file.ddd --json out.json --quiet`.
 
 ---
 
@@ -172,6 +240,13 @@ more complete copy wins). Distance is the card's daily distance, or for a VU
 the odometer increase from the previous calendar day. The report can be
 combined with any other option; without FILE the table goes to the screen.
 
+The 561 counts are indicative, and every output says so: the terminal table ends
+with the line *561 counts: Indicative only; not a legal determination.*; the
+`.csv` file has its header in the first row and the data below it, then a blank
+row and two label/text rows (the 561 note and the legal notice); the `.xlsx`
+file keeps the table alone on the *Period report* sheet and puts the notes on a
+*Notes* sheet and as comments on the two 561 column headings.
+
 ## Complete Option Reference
 
 | Flag | Argument | Description |
@@ -188,45 +263,22 @@ combined with any other option; without FILE the table goes to the screen.
 | `--all` | `[DIR]` | Generate all four formats into a directory (in a batch: every file's reports into that one directory) |
 | `--summary` | — | Show the compact text summary on screen |
 | `--rules` | — | Indicative Regulation (EC) No 561/2006 driving/rest-time analysis (driver cards); added to `--json` as `regulation_561` |
-| `--version` | — | Print the installed reader version and exit |
+| `--transport` | `goods`\|`passenger` | With `--rules`: the kind of transport; rules out the other sector's derogations |
+| `--week-timezone` | IANA name (default `UTC`) | With `--rules` or `--period-report`: the time zone the weeks of art. 4(i) run in |
+| `--version` | — | Print the reader version (`TachoReader 2.11.0`) |
 | `-v`, `--verbose` | — | Verbose debug output |
 | `-q`, `--quiet` | — | Suppress all screen output (files only); `--json -` still writes the JSON to standard output |
 
-### What `--quiet` does and does not do
-
-- **Suppresses** the default summary+JSON stdout, an explicitly requested `--summary`, and the "generated files" listing.
-- **Does not suppress** `--json -`: that flag explicitly asks for the JSON on standard output, so `-q --json -` still prints the payload there. This is the one exception; redirect it if only the file matters (`--json out.json --quiet`).
-- **Does not suppress** warnings and errors, which always go to **standard error**. So a run that only writes files can still print messages to stderr.
-
-### Exit codes
-
-| Code | Meaning |
-|------|---------|
-| `0` | Success (also `--help` and `--version`) |
-| `1` | File not found, a parsing error, a file that carries no decodable tachograph structure (`Error: no tachograph structure was decoded` — no card, VU or certificate record could be decoded from it), an export failure, or an invalid `--all` path (exists but is not a directory, or the output directory cannot be created); in a batch, at least one input failed (the others are still processed) |
-| `2` | Command-line usage error (argparse) — for example a missing positional `file`, an unknown option, or `--json -` with several inputs |
-
-Usage errors are reported by argparse, which exits `2`; the file/parse/export failures above exit `1`. There is no separate code for a "successful parse with warnings" — warnings go to stderr but do not change the exit status.
+**Exit codes:** `0` on success; `1` when the file is missing, cannot be parsed,
+carries no decodable tachograph structure (`Error: no tachograph structure was
+decoded` — no card, VU or certificate record could be decoded from it), or an
+export failed; `2` for a usage error (unknown flag, missing file argument,
+`--json -` with several inputs). In a batch, `0` means every input was processed
+and `1` that at least one failed — the others were still processed.
 
 ---
 
-## Machine-readable use
-
-For scripting, pipe the default stdout straight into a parser (the summary goes to standard error), or ask for a JSON file and parse that:
-
-```bash
-python -m app.cli file.ddd | jq '.driver'
-python -m app.cli file.ddd --json - | jq '.metadata.integrity_check'
-
-python -m app.cli file.ddd --json parsed.json --quiet
-jq '.activities[].date' parsed.json
-```
-
-`--quiet` keeps stdout clean while `--json parsed.json` writes the structured result, and `--json -` writes it to stdout. The JSON is written with a bytes-aware encoder, so binary fields are rendered as hex rather than failing.
-
----
-
-## Batch processing
+## Batch Processing
 
 Give several paths, or a directory, and the CLI processes them all in one run:
 
@@ -293,7 +345,20 @@ mode.
 
 ---
 
-## See also
+## Integrating with Scripts
 
-- [Export Guide](Export-Guide) · [GUI Guide](GUI-Guide) · [Troubleshooting](Troubleshooting)
-- Source: [`app/cli.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/cli.py) · [`app/main.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/main.py)
+The default invocation puts the JSON on standard output and the human summary on
+standard error, so a script can pipe the default output directly. It can equally
+ask for a JSON file and parse that:
+
+```bash
+python -m app.cli file.ddd --json result.json --quiet
+
+jq '.driver' result.json
+jq '.metadata.integrity_check' result.json
+jq '.activities[].date' result.json
+jq '.metadata.coverage_pct' result.json
+```
+
+`--quiet` keeps standard output empty, so a loop's log stays readable and nothing
+is lost if the caller redirects it.

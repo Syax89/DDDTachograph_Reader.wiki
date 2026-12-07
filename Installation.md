@@ -7,23 +7,21 @@
 3. Extract the ZIP file to a folder of your choice.
 4. Double-click **`TachoReader.exe`** to launch.
 
-> **Note:** the Windows build is not code-signed, so Windows SmartScreen may show a warning the first time you run it. Only proceed if you trust the download source, and — **if that control is offered** — choose **More info → Run anyway** for this app. Organization policies can prevent the bypass entirely, in which case contact your IT administrator. Do not turn off SmartScreen, Smart App Control, or other system protections just to run this app. Official guidance: [Microsoft — App & browser control in the Windows Security app](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app).
+> **Note**: the Windows build is not code-signed, so Windows SmartScreen may warn the first time you run it. Which prompt appears — and whether it can be bypassed — depends on your Windows version and on policies your organization may set. If the control is offered, choose "More info" → "Run anyway" for this app; do not turn SmartScreen or Smart App Control off to get past it. Microsoft's guidance: [App & browser control in the Windows Security app](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app).
 
 ## macOS
 
 1. Go to the [GitHub Releases page](https://github.com/Syax89/DDDTachograph_Reader/releases/latest).
 2. Download **`TachoReader-v<version>-macos.dmg`**.
 3. Open the disk image and drag `TachoReader.app` to Applications.
-
-> **Unsigned app note:** the macOS build is not notarized with an Apple Developer ID, so Gatekeeper may block the first launch. After a blocked launch, open **System Settings → Privacy & Security** and choose **Open Anyway** for that app (the button is usually offered only for a short time after the attempt). Older macOS versions instead rely on the **Control-click (or right-click) → Open** shortcut; which route is offered depends on your macOS version. If neither appears, see Apple's official documentation: [Apple — Open a Mac app from an unidentified developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac). Do not persistently disable Gatekeeper to work around this.
+4. The app is not notarized with an Apple Developer ID, so Gatekeeper may block the first launch. Depending on your macOS version, either open **System Settings → Privacy & Security** and choose **Open Anyway** for the app after a blocked attempt, or **Control-click** (or right-click) the app and choose **Open**. Apple's guidance: [Open a Mac app from an unidentified developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac). Do not disable Gatekeeper permanently to work around this.
 
 ## Linux (Flatpak, x86_64)
 
-Releases ship a Flatpak bundle built from the same PyInstaller output as the other
-platforms. Install your distribution's `flatpak` package first if Flatpak is not
-already available.
+The Linux build ships as a Flatpak bundle. Install your distribution's `flatpak`
+package first if Flatpak is not already available.
 
-1. Go to the [Releases page](https://github.com/Syax89/DDDTachograph_Reader/releases/latest).
+1. Go to the [GitHub Releases page](https://github.com/Syax89/DDDTachograph_Reader/releases/latest).
 2. Download **`TachoReader-v<version>-linux-x86_64.flatpak`**.
 3. Install and run it:
 
@@ -32,113 +30,110 @@ already available.
    flatpak run io.github.Syax89.TachoReader
    ```
 
-The application ID is `io.github.Syax89.TachoReader`. The bundle is self-contained —
-Python, Tk, the Python dependencies and the translations are all inside it — and only
-the `org.freedesktop.Platform` 25.08 runtime is fetched, from Flathub, as its
-dependency. Only the x86_64 architecture is built.
+   Replace `vX.Y.Z` with the version in the downloaded filename. For a CI build,
+   use `./TachoReader-linux-x86_64.flatpak` instead.
 
-**Sandbox:** the app gets read/write access to your home directory and no network
-access, so `.ddd` files and exports work inside your home. Files elsewhere (USB
-sticks, `/mnt`, `/run/media`) need an explicit override:
+The application ID is `io.github.Syax89.TachoReader`. The bundle is
+self-contained — Python, Tk and every Python dependency are inside it — and only
+the `org.freedesktop.Platform` 25.08 runtime is fetched, from Flathub, as its
+dependency. There is one bundle per release and it is **x86_64 only**: no
+aarch64/ARM build exists.
+
+> **Signed or not?** The bundle is an unsigned local file, not a Flathub
+> listing: Flatpak installs it as a sideload, updates are a manual install of
+> the next release file, and only the x86_64 architecture is built. See
+> [Downloading a build from CI](#downloading-a-build-from-ci) for artifacts and
+> the [CI section of the README](https://github.com/Syax89/DDDTachograph_Reader/blob/master/README.md#continuous-integration) for how
+> the packages are produced.
+
+**Sandbox:** the app gets read/write access to your home directory and no
+network access, so `.ddd` files and exports work inside your home. Files
+elsewhere (USB sticks, `/mnt`, `/run/media`) need an explicit override, for
+example:
 
 ```bash
 flatpak override --user --filesystem=/run/media/$USER io.github.Syax89.TachoReader
 ```
 
-**Wayland:** Tk only talks X11, so on a Wayland session the app runs through XWayland
-(`xorg-xwayland`, shipped by default by current desktops).
+**Wayland:** Tk only talks X11, so on a Wayland session the app runs through
+XWayland (`xorg-xwayland`, shipped by default by current desktops).
 
-**Updates and trust:** the project is not listed on Flathub and the app is **not
-updated automatically** — install the next release file when you want to update. The
-bundle is an unsigned local file, so Flatpak installs it as a sideload rather than
-from a verified remote.
+**Updates:** the project is not listed on Flathub and is **not updated
+automatically** — download and install a
+newer release file when you want to update. It is an unsigned local bundle, so
+Flatpak installs it as a sideload rather than from a verified remote.
 
----
+### Downloading a build from CI
+
+If the release page has no Flatpak yet, a recent build can be taken from the
+Actions tab: open the **Build TachoReader** run for the branch or commit you
+want, then download the `TachoReader-linux-x86_64` artifact. Extract the artifact
+ZIP: it contains `TachoReader-linux-x86_64.flatpak`, which you can install with
+`flatpak install --user ./TachoReader-linux-x86_64.flatpak`. Windows/macOS
+artifacts hold frozen build output rather than release zip/dmg installers.
+Artifacts expire after a retention period and
+downloading them may require a GitHub login. See
+[Build artifacts vs release assets](https://github.com/Syax89/DDDTachograph_Reader/blob/master/docs/developer/testing.md#build-artifacts-vs-release-assets)
+for the differences between CI artifacts and release assets.
 
 ## From Source (Developers)
 
-Running from source requires **Python 3.10 or later**. From the repository root:
+If you prefer to run the tool from Python source:
 
 ```bash
 git clone https://github.com/Syax89/DDDTachograph_Reader.git
 cd DDDTachograph_Reader
-```
-
-Create and activate an isolated virtual environment, then install the pinned requirements:
-
-**macOS / Linux (POSIX):**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-**Windows (PowerShell):**
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-**Windows (cmd.exe):**
-
-```bat
-py -3 -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
 ### Dependencies
 
-`requirements.txt` installs everything the application needs:
-
 | Package | Purpose |
 |---------|---------|
-| `cryptography` | Certificate and signature verification. **Required** — it is imported by the parser (`TachoParser`), so it must be present for normal parsing, not only for signature checks. |
-| `reportlab` | PDF report generation (only imported when a PDF is produced). |
-| `openpyxl` | Excel export (only imported when an `.xlsx` is produced). |
-| `tkinterdnd2` | Dropping a `.ddd` file onto the window (optional: without it, or without its platform binary, the GUI starts with drag & drop disabled). |
-| `pytest` | Test suite (installed by `requirements.txt`). |
-| `pyinstaller` | Building the standalone executable (installed by `requirements.txt`). |
+| `cryptography` | Digital signature verification (ERCA/MSCA certificate chain) |
+| `reportlab` | PDF report generation |
+| `openpyxl` | Excel file export (.xlsx) |
+| `tkinterdnd2` | Dropping a `.ddd` file onto the window (optional: the GUI starts without it, DnD disabled) |
+| `pytest` | Test suite (development only) |
+| `pyinstaller` | Building the standalone executable (development only) |
 
-The GUI uses Python's built-in **`tkinter`**. `tkinter` is **not** a pip package: it ships with Python but is a separate OS-level component (it needs Tcl/Tk and a graphical display). If it is missing or there is no display, you get an error that pip cannot fix — see [Troubleshooting](Troubleshooting).
+The GUI is built on Python's built-in `tkinter`; the only extra GUI package is the optional `tkinterdnd2`, which adds drag & drop of a file onto the window and is disabled silently when it (or its platform binary) is unavailable. Parsing itself has **no third-party dependencies**: `cryptography`, `reportlab`, and `openpyxl` are only needed for signature verification and PDF/Excel export.
+
+**Python 3.10 or later is required.**
 
 ### Launching
 
 ```bash
-# GUI (run as a module from the repository root)
+# GUI (run as a module from the repository root; a file path opens it directly)
 python -m app.gui
+python -m app.gui file.ddd
 
-# CLI (run as a module from the repository root)
+# CLI
 python -m app.cli file.ddd
 ```
 
-> **Important:** run the GUI and CLI **as modules** (`python -m app.gui`, `python -m app.cli`) from the repository root. Invoking the file directly (`python app/cli.py`) fails with `ModuleNotFoundError: No module named 'core'`, and running `app/gui.py` by path fails similarly, because the package root is then not on the import path.
-
-`app/main.py` is a small compatibility entry point that simply delegates to `app.cli` — it is not a separate or "advanced" CLI.
+Run both **as modules**: invoking `app/gui.py` or `app/cli.py` by path fails with
+`ModuleNotFoundError`, because the package root is then not on the import path.
+`python app/main.py file.ddd` also works — it is a compatibility entry point that
+delegates to the same CLI, not a separate one.
 
 ## Verification
 
-After installation, confirm the CLI is importable and shows its options, and that
-the application reports its version:
+The commands below check a **source checkout**; they do not apply to the
+packaged builds. After installation, verify everything works:
 
 ```bash
 python -m app.cli --help
 python -m app.gui --version
 ```
 
-The first should print the option reference and example commands, the second the
-reader version; both exit with status 0. For an installed Flatpak, use
-`flatpak run io.github.Syax89.TachoReader --version`.
+The help text should display the available options and example commands without
+errors, and `--version` should print the reader version (`TachoReader 2.11.0`).
 
----
+For the released builds, verify the installed app instead:
 
-## See also
-
-- [GitHub Releases](https://github.com/Syax89/DDDTachograph_Reader/releases/latest) · [README — Download & Usage](https://github.com/Syax89/DDDTachograph_Reader#download--usage)
-- Source: [`requirements.txt`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/requirements.txt) · [`app/cli.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/cli.py) · [`app/gui.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/gui.py) · [`app/main.py`](https://github.com/Syax89/DDDTachograph_Reader/blob/master/app/main.py)
+- **Linux Flatpak** — `flatpak run io.github.Syax89.TachoReader --version`
+  prints the version, then launch it once from the desktop menu or with
+  `flatpak run io.github.Syax89.TachoReader` to confirm the window opens.
+- **Windows / macOS** — start `TachoReader.exe` / `TachoReader.app` and open a
+  `.ddd` file to check the installed GUI.
